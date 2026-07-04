@@ -1,0 +1,19 @@
+# Kernel module build artifacts
+*.o
+*.ko
+*.ko.BAD
+*.mod
+*.mod.c
+*.mod.o
+.*.cmd
+modules.order
+Module.symvers
+build.log
+
+# Compiled device tree blob (rebuild from the .dts with dtc -@)
+*.dtbo
+
+# Scratch / superseded variants
+*.orig
+*.serial_a_pol31
+*.serial_b

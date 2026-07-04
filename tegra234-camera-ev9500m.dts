@@ -1,0 +1,189 @@
+/* Device tree overlay for Sony EV9500M camera block on Jetson Orin Nano Super.
+ *
+ * IMPORTANT: Jetson Orin bootloader requires a SINGLE fragment targeting "/"
+ * with all DT additions as inline path-nested nodes.  Multi-fragment overlays
+ * with phandle targets (&cam_i2c) are silently ignored.  This matches the
+ * structure of tegra234-p3767-camera-p3768-imx477-dual-4lane.dtbo.
+ *
+ * Lanes (serial_c = CSI4+CSI5 combined x4, J21 connector):
+ *   CONFIRMED WORKING 2026-07-04: board is in the serial_c connector, NOT
+ *   serial_b. serial_b armed but stayed silent (wrong physical connector).
+ *   Captured live 1920x1080 UYVY frames on serial_c/port-index 2.
+ *   port-index = 2, bus-width = 4
+ *   lane_polarity = "15" (0b01111: all 4 data lanes inverted, CLK not inverted)
+ *   CLK polarity corrected in hardware (wires swapped on conversion board)
+ *
+ * Format: UYVY 1920x1080 @ ~59.94 Hz
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+    overlay-name = "Sony EV9500M MIPI CSI (4-lane, J21)";
+    compatible = "nvidia,p3768-0000+p3767-0005-super",
+                 "nvidia,p3767-0005",
+                 "nvidia,tegra234";
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+
+            /* --- VI input ports --- */
+            tegra-capture-vi {
+                num-channels = <1>;
+                ports {
+                    #address-cells = <1>;
+                    #size-cells = <0>;
+                    port@0 {
+                        reg = <0>;
+                        ev9500m_vi_in0: endpoint {
+                            port-index = <2>;
+                            bus-width = <4>;
+                            remote-endpoint = <&ev9500m_csi_out0>;
+                        };
+                    };
+                };
+            };
+
+            /* --- Camera platform bandwidth/lane config --- */
+            tegra-camera-platform {
+                compatible = "nvidia, tegra-camera-platform";
+                num_csi_lanes = <4>;
+                max_lane_speed = <1500000>;
+                min_bits_per_pixel = <16>;
+                vi_peak_byte_per_pixel = <2>;
+                vi_bw_margin_pct = <25>;
+                max_pixel_rate = <240000>;
+                isp_peak_byte_per_pixel = <2>;
+                isp_bw_margin_pct = <25>;
+
+                modules {
+                    module0 {
+                        badge = "ev9500m_front";
+                        position = "front";
+                        orientation = "1";
+                        drivernode0 {
+                            pcl_id = "v4l2_sensor";
+                            sysfs-device-tree = "/sys/firmware/devicetree/base/bus@0/i2c@3180000/ev9500m@1a";
+                        };
+                    };
+                };
+            };
+
+            /* --- All SoC bus nodes nested inline (merged with base DTB) --- */
+            bus@0 {
+
+                /* NVCSI channel for serial_c (CSI4+CSI5, J21 connector) */
+                host1x@13e00000 {
+                    nvcsi@15a00000 {
+                        num-channels = <1>;
+                        #address-cells = <1>;
+                        #size-cells = <0>;
+
+                        channel@0 {
+                            reg = <0>;
+                            ports {
+                                #address-cells = <1>;
+                                #size-cells = <0>;
+                                port@0 {
+                                    reg = <0>;
+                                    ev9500m_csi_in0: endpoint {
+                                        port-index = <2>;
+                                        bus-width = <4>;
+                                        remote-endpoint = <&ev9500m_sensor_out0>;
+                                    };
+                                };
+                                port@1 {
+                                    reg = <1>;
+                                    ev9500m_csi_out0: endpoint {
+                                        remote-endpoint = <&ev9500m_vi_in0>;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+
+                /* Sensor node on cam_i2c (i2c@3180000) */
+                i2c@3180000 {
+                    #address-cells = <1>;
+                    #size-cells = <0>;
+                    status = "okay";
+
+                    ev9500m@1a {
+                        compatible = "sony,ev9500m";
+                        reg = <0x1a>;
+                        status = "okay";
+                        reset-gpios = <&gpio 50 0>;
+
+                        devnode = "video0";
+                        physical_w = "5.760";
+                        physical_h = "3.240";
+                        sensor_model = "ev9500m";
+                        use_sensor_mode_id = "true";
+
+                        mode0 {
+                            mclk_khz = "24000";
+                            num_lanes = "4";
+                            tegra_sinterface = "serial_c";
+                            phy_mode = "DPHY";
+                            discontinuous_clk = "yes";
+                            dpcm_enable = "false";
+                            cil_settletime = "0";
+
+                            /* All 4 data pairs (D0-D3) physically flipped on the
+                             * conversion board; CLK pair is NOT flipped (confirmed by
+                             * user 2026-07-02). 0b01111 = invert D0-D3, leave CLK.
+                             * Baked in directly — no runtime dt_patcher (that crashed). */
+                            lane_polarity = "15";
+
+                            active_w = "1920";
+                            active_h = "1080";
+                            mode_type = "yuv";
+                            pixel_phase = "uyvy";
+                            csi_pixel_bit_depth = "16";
+                            readout_orientation = "0";
+                            line_length = "2200";
+                            inherent_gain = "1";
+                            mclk_multiplier = "1";
+                            pix_clk_hz = "148500000";
+
+                            gain_factor = "1";
+                            framerate_factor = "1000000";
+                            exposure_factor = "1000000";
+                            min_gain_val = "1";
+                            max_gain_val = "1";
+                            step_gain_val = "1";
+                            default_gain = "1";
+                            min_hdr_ratio = "1";
+                            max_hdr_ratio = "1";
+                            min_framerate = "30000000";
+                            max_framerate = "60000000";
+                            step_framerate = "1";
+                            default_framerate = "30000000";
+                            min_exp_time = "1";
+                            max_exp_time = "1000000";
+                            step_exp_time = "1";
+                            default_exp_time = "16667";
+                            embedded_metadata_height = "0";
+                        };
+
+                        ports {
+                            #address-cells = <1>;
+                            #size-cells = <0>;
+                            port@0 {
+                                reg = <0>;
+                                ev9500m_sensor_out0: endpoint {
+                                    port-index = <2>;
+                                    bus-width = <4>;
+                                    remote-endpoint = <&ev9500m_csi_in0>;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
