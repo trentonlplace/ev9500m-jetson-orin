@@ -1,0 +1,16 @@
+[Unit]
+Description=Hold Sony EV9500M camera RESET line HIGH (gpiochip0 line 50 = PH.07 = header pin 12)
+After=multi-user.target
+
+[Service]
+Type=simple
+# PH.07 pinmux register (0x02434088) defaults to 0x1056 (TRISTATE set, in hi-Z).
+# Must clear TRISTATE so the GPIO controller's drive actually reaches the pad.
+# 0x000 = function 0, no tristate, no e_input, GPIO mode (bit 10 = 0).
+ExecStartPre=/usr/bin/busybox devmem 0x02434088 w 0x0
+ExecStart=/usr/bin/gpioset --mode=signal gpiochip0 50=1
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

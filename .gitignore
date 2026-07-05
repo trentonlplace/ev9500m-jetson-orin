@@ -17,3 +17,8 @@ build.log
 *.orig
 *.serial_a_pol31
 *.serial_b
+
+# Keep the actually-deployed firmware snapshot (overrides the *.dtbo/*.ko ignores above)
+!deployed/**
+!deployed/**/*.dtbo
+!deployed/**/*.ko
