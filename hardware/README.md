@@ -53,7 +53,8 @@ TX/RX, reset, power LED) is ordinary 45° routing.
 
 Changes in V2.1:
 - Solid **power LED** (LED1 + 2 kΩ R4 across 12 V, ~5 mA) replaces the earlier
-  555 blinker idea.
+  555 blinker idea. **Both are optional**: they only show that 12 V is present,
+  so the board works the same with LED1 and R4 left unpopulated.
 - **H1 4-pin 2.54 mm header** for jumper-wire access to RESET / VIS_TX /
   VIS_RX / GND (silk-labeled Rst / Tx→Jetson GPIO 10 / Rx→Jetson GPIO 8 / GND).
 - RC reset network (100 Ω + 100 nF) next to the jack.
@@ -83,7 +84,11 @@ separately and solder them by hand (the working board was hand-soldered):
 | U2 | **KEL USL00-30L-C**, 30-pin, 0.4 mm pitch micro-coax connector | Same connector as on the camera. The BOM row names the footprint `USL00-30L-A`; the part fitted was the `-C`. |
 | CN23 | **22-pin FPC/FFC socket, 0.5 mm pitch, bottom contact** | Generic part, sold in mixed-pin-count packs. |
 
-Both came from eBay. Searching these listing titles finds them:
+**Optional parts:** LED1 and the resistor beside it (R4, 2 kΩ) are only a power
+indicator. Leave both off if you don't want it. Don't confuse R4 with R1
+(100 Ω), which is part of the reset network and is required.
+
+Both connectors came from eBay. Searching these listing titles finds them:
 
 - `KEL Connector USL00-30L-C 0.4mm Pitch 30pin Coaxial Connector` (sold in packs of 5)
 - `0.5mm Pitch 4 - 60Pin FPC FFC Connector Socket Flat Cable Bottom Contact` (choose the 22-pin option)
