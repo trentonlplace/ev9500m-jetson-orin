@@ -16,12 +16,32 @@ geometry work.
 |-----|--------|-------|
 | ![Top](cad/board-v2.1-top.png) | ![Bottom](cad/board-v2.1-bottom.png) | ![Angle](cad/board-v2.1-hero2.png) |
 
-*PCB V2.1 with red solder mask. Connectors: camera-side FFC (30-pin, top),
-Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
+*PCB V2.1 with red solder mask. Connectors: camera-side 30-pin micro-coax
+receptacle (KEL USL00-30L, top), Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
 UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6) carrying
 the same four signals as H1. The owl logo is **exposed copper** (copper fill +
 solder-mask opening), so it finishes as bare gold with ENIG.
 3D model: [`cad/mipi-conversion-board-v2.1.step`](cad/mipi-conversion-board-v2.1.step).*
+
+## Cabling
+
+![Camera to conversion board to Jetson](cad/wiring-overview.png)
+
+Two cables are needed:
+
+| From | To | Cable |
+|------|----|-------|
+| Camera 30-pin connector (KEL USL00-30L) | Board U2 (KEL USL00-30L) | **KEL USL20-30SS** 30-pin micro-coax cable assembly, **N type** |
+| Board CN23 (22-pin FPC) | Jetson J21 / CAM1 (22-pin) | 22-pin FFC, 0.5 mm pitch |
+
+**Make sure the micro-coax cable is the KEL USL20-30SS in the N type.** These
+cables are sold in more than one wiring variant, and the board is laid out for
+the N type; another variant will not line the camera's pins up with the board's.
+
+The render is illustrative: the camera is a simplified block drawn to Sony's
+outline dimensions (56 × 64 × 125 mm), and cable lengths are not to scale. Use
+the J21 pin table below, and the `J21`/`CAM1` silkscreen on the Jetson, to
+confirm which of the two Jetson camera connectors to use.
 
 ## PCB V2.1 (EasyEDA Pro)
 

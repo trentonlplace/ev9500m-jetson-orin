@@ -41,8 +41,12 @@ night camera for a Jetson. Out of the box, though, the two don't fit together:
 The result is standard V4L2 video on `/dev/video0`, plus VISCA control of
 zoom, focus and day/night mode from [`scripts/`](scripts/).
 
-**→ [`hardware/`](hardware/README.md)**: the conversion board: J21 pin remap,
-VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
+**→ [`hardware/`](hardware/README.md)**: the conversion board: cabling, J21 pin
+remap, VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
+
+![Camera to conversion board to Jetson](hardware/cad/wiring-overview.png)
+
+The camera-to-board cable must be a **KEL USL20-30SS micro-coax assembly, N type**.
 
 **→ [`docs/NOTES.md`](docs/NOTES.md)**: full setup walkthrough.
 
