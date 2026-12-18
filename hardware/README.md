@@ -18,8 +18,8 @@ geometry work.
 
 *PCB V2.1 with red solder mask. Connectors: camera-side 30-pin micro-coax
 receptacle (KEL USL00-30L-C, top), Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
-UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6) carrying
-the same four signals as H1. The owl logo is **exposed copper** (copper fill +
+UART/reset header (H1), and a 4-pin 2.0 mm JST-style right-angle connector (U6)
+carrying the same four signals as H1 (use either one). The owl logo is **exposed copper** (copper fill +
 solder-mask opening), so it finishes as bare gold with ENIG.
 3D model: [`cad/mipi-conversion-board-v2.1.step`](cad/mipi-conversion-board-v2.1.step).*
 
@@ -135,6 +135,13 @@ the lower J21 pin and P to the higher one. Verified against the PCB pad nets.
 
 Separate from the CSI path. Carries the camera's VISCA control serial (3.3 V) and a
 reset line.
+
+There are **two ways to connect it**, wired in parallel to the same four signals.
+Use whichever suits your wiring; you only need one, and can leave the other
+unpopulated:
+
+- **H1**: 4-pin 2.54 mm pin header, for ordinary jumper wires.
+- **U6**: 4-pin 2.0 mm JST-style right-angle connector, for a latching plug.
 
 | Pin | Signal | Goes to |
 |-----|--------|---------|
