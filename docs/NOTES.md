@@ -13,7 +13,7 @@ VISCA control for IR-cut filter and optical zoom.
 ## Hardware
 
 - **Camera:** Sony EV9500M block camera — VISCA-controlled, YUV output, 4-lane MIPI CSI.
-- **Board:** Jetson Orin Nano Super (p3768 + p3767-0005), JetPack / L4T r35 (kernel 5.15.148-tegra).
+- **Board:** Jetson Orin Nano Super (p3768 + p3767-0005), JetPack 6.2 / L4T R36.4.3 (kernel 5.15.148-tegra).
 - **Conversion board:** takes the block's MIPI + control pins to the Jetson J21 22-pin CSI
   connector (custom-remapped pinout) plus a 4-pin UART (VISCA + reset).
 - Connections: 12 V camera power; VISCA TX/RX on 40-pin header pins 8/10; reset on pin 12

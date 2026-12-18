@@ -14,7 +14,8 @@ geometry work.
 
 *EasyEDA 3D render of **PCB V2.1** (red solder mask). Connectors: two FFC
 receptacles (camera-side MIPI in at top, J21-side CSI out below), DC barrel jack
-for 12 V, 4-pin UART/reset header (H1), and the camera-side pigtail connector.
+for 12 V, 4-pin UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6)
+carrying the same four signals as H1.
 The owl logo is **exposed copper** (copper fill + solder-mask opening), so it
 finishes as bare gold with ENIG. 2D layout:
 [`cad/mipi-conversion-board-v2.1-layout.png`](cad/mipi-conversion-board-v2.1-layout.png).
@@ -64,6 +65,10 @@ to the Jetson pads; the clock pair lands true. This is corrected in software, no
 hardware — the device tree sets `lane_polarity = "15"` (0b01111: 4 data pairs
 inverted, clock not).
 
+On V2.1 the clock swap is in copper: camera CSICP (camera pin 19) lands on J21
+pin 14 and CSICN (camera pin 18) on J21 pin 15, while each data pair runs N to
+the lower J21 pin and P to the higher one. Verified against the PCB pad nets.
+
 > **Which CSI connector matters.** The Orin Nano devkit has two 22-pin CSI
 > connectors on different CSI bricks: one is `serial_b` / `port-index 1`, the other
 > is `serial_c` / `port-index 2`. This board's working configuration uses the
@@ -77,10 +82,14 @@ reset line.
 
 | Pin | Signal | Goes to |
 |-----|--------|---------|
-| 1 | RESET | Jetson 40-pin header pin 12 (GPIO), via RC network below |
-| 2 | VIS_TX | Jetson pin 10 (UART1 RX) |
-| 3 | VIS_RX | Jetson pin 8 (UART1 TX) |
-| 4 | GND | GND |
+| 4 | RESET | Jetson 40-pin header pin 12 (GPIO), via RC network below |
+| 3 | VIS_TX | Jetson pin 10 (UART1 RX) |
+| 2 | VIS_RX | Jetson pin 8 (UART1 TX) |
+| 1 | GND | GND |
+
+Pin numbers are the V2.1 footprint pad numbers, identical on H1 and U6 (read off
+the PCB). H1 is also silk-labeled by function. Older notes number this connector
+from the opposite end (RESET = pin 1); the physical order is the same.
 
 VISCA runs at 9600 baud on the Jetson's `/dev/ttyTHS1` (UART1) — note UART1 needs a
 pinmux overlay on JetPack 6 (`deployed/tegra234-uart1-pins.dtbo`) because the pins
@@ -89,7 +98,7 @@ default to GPIO mode.
 ### Reset line RC network
 
 ```
-Jetson GPIO ──[100 Ω series]──●── camera RESET (pin 1)
+Jetson GPIO ──[100 Ω series]──●── camera RESET (camera pin 26)
                               │
                            [100 nF]
                               │
