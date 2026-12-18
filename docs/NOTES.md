@@ -71,6 +71,10 @@ Boot entry (persistent): `LABEL csi_test` (set as `DEFAULT`) carries
 `OVERLAYS .../tegra234-uart1-pins.dtbo,.../tegra234-camera-ev9500m.dtbo`.
 Always keep a `LABEL primary` with no overlays as a safe fallback.
 
+**`FDT` and `OVERLAYS` must both be in the same `LABEL`.** Without an explicit
+`FDT /boot/dtb/kernel_tegra234-p3768-0000+p3767-0005-nv-super.dtb` line, L4TLauncher
+hands the kernel UEFI's built-in device tree and silently skips every overlay.
+
 Capture test:
 ```bash
 v4l2-ctl -d /dev/video0 --set-fmt-video=width=1920,height=1080,pixelformat=UYVY \
@@ -86,9 +90,13 @@ v4l2-ctl -d /dev/video0 --set-fmt-video=width=1920,height=1080,pixelformat=UYVY 
 - Requires the **UART1 pinmux overlay** (`tegra234-uart1-pins.dtbo`) — pins 8/10 default to
   GPIO after a fresh flash; the overlay pins `pinctrl-0` onto `serial@3100000`.
   Working register values after kernel pinctrl: TX=`0x400`, RX=`0x440`.
+  Writing the pinmux registers at runtime with `devmem` does **not** work on
+  Tegra234 (pin 8 stays at 0 V); only the overlay, applied by pinctrl at probe, does.
 - **Reset line must be held HIGH** or the camera never boots. Header pin 12 =
   `soc_gpio41_ph7` = **gpiochip0 line 50**. `camera-reset.service` holds it:
-  `gpioset --mode=signal gpiochip0 50=1`. Camera takes ~10 s to boot after reset release.
+  `gpioset --mode=signal gpiochip0 50=1`. Camera takes up to 10 s to boot after reset release,
+  then sends a VISCA Network Change message; a reset pulse must be LOW for at least 10 ms
+  (Sony technical manual, camera pin 26).
 - Sanity: version reply `90 50 00 20 07 0D 01 02 02 FF`.
 
 VISCA reply framing: `90 4x FF` = ACK, `90 5x FF` = completion, `90 50 ... FF` = inquiry reply.
