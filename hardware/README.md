@@ -83,6 +83,11 @@ separately and solder them by hand (the working board was hand-soldered):
 | U2 | **KEL USL00-30L-C**, 30-pin, 0.4 mm pitch micro-coax connector | Same connector as on the camera. The BOM row names the footprint `USL00-30L-A`; the part fitted was the `-C`. |
 | CN23 | **22-pin FPC/FFC socket, 0.5 mm pitch, bottom contact** | Generic part, sold in mixed-pin-count packs. |
 
+Both came from eBay. Searching these listing titles finds them:
+
+- `KEL Connector USL00-30L-C 0.4mm Pitch 30pin Coaxial Connector` (sold in packs of 5)
+- `0.5mm Pitch 4 - 60Pin FPC FFC Connector Socket Flat Cable Bottom Contact` (choose the 22-pin option)
+
 Both are fine-pitch, so use flux and a fine tip or hot air, and check for
 bridges under magnification. If you do order assembly for the rest, check the
 orientation of the barrel jack in the assembly preview before confirming.
