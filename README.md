@@ -7,6 +7,12 @@ board wired to the J21 22-pin CSI connector.
 **Status: working.** Live 1920×1080 UYVY frames captured off `/dev/video0` on
 2026-07-04.
 
+![MIPI conversion board](hardware/cad/mipi-conversion-board-render.png)
+
+**→ [`hardware/`](hardware/README.md)** — the conversion board itself: what it does,
+the custom J21 pin remap, the VISCA/reset side channel and its RC network, CAD
+renders and STEP model, and the map of which firmware files in this repo make it work.
+
 ---
 
 ## Working configuration

@@ -1,0 +1,102 @@
+# MIPI Conversion Board — Sony EV9500M → Jetson Orin Nano J21
+
+A small adapter board that carries a **Sony FCB-EV9500M block camera's 4-lane MIPI
+CSI output** onto the **Jetson Orin Nano devkit's J21 22-pin CSI connector**, plus a
+4-pin side channel for the camera's VISCA control serial and reset line.
+
+The EV9500M is not a raw image sensor — it's a full camera block (ISP, optical zoom,
+IR-cut filter) that happens to speak 4-lane MIPI D-PHY out and VISCA serial in. No
+off-the-shelf adapter exists for putting one on a Jetson 22-pin CSI connector, so
+this board bridges the two, with the J21 pinout custom-remapped to make the lane
+geometry work.
+
+![Populated board render](cad/mipi-conversion-board-render.png)
+
+*CAD model of the populated board. Connectors, left to right: two FFC receptacles
+(camera-side MIPI in, J21-side CSI out), 4-pin UART/reset header, power connector.
+STEP model: [`cad/mipi-conversion-board.step`](cad/mipi-conversion-board.step),
+rev 2 render: [`cad/mipi-conversion-board-rev2-render.png`](cad/mipi-conversion-board-rev2-render.png).*
+
+---
+
+## J21 pinout (custom remap — NOT the standard RPi-cam pinout)
+
+| J21 Pin | Signal | | J21 Pin | Signal |
+|---------|-----------|-|---------|-----------|
+| 1–3 | NC | | 13 | GND |
+| 4 | GND | | 14 | CSI_CLK_N |
+| 5–6 | NC | | 15 | CSI_CLK_P |
+| 7 | GND | | 16 | GND |
+| 8 | CSI_D3_N | | 17 | CSI_D1_N |
+| 9 | CSI_D3_P | | 18 | CSI_D1_P |
+| 10 | GND | | 19 | GND |
+| 11 | CSI_D2_N | | 20 | CSI_D0_N |
+| 12 | CSI_D2_P | | 21 | CSI_D0_P |
+| | | | 22 | GND |
+
+Jetson-side pad mapping (from the Orin Nano carrier spec, SP-11324-001): the four
+data lanes land on CSI2_D0/D1 + CSI3_D0/D1 (x4 mode combines the two bricks), clock
+on CSI2_CLK. The board's routing leaves the **four data pairs P/N-swapped** relative
+to the Jetson pads; the clock pair lands true. This is corrected in software, not
+hardware — the device tree sets `lane_polarity = "15"` (0b01111: 4 data pairs
+inverted, clock not).
+
+> **Which CSI connector matters.** The Orin Nano devkit has two 22-pin CSI
+> connectors on different CSI bricks: one is `serial_b` / `port-index 1`, the other
+> is `serial_c` / `port-index 2`. This board's working configuration uses the
+> **`serial_c`** connector. Plugging into the other one arms the capture pipeline
+> and then yields silence — see the debugging post-mortem in the top-level README.
+
+## UART / reset connector (4-pin)
+
+Separate from the CSI path. Carries the camera's VISCA control serial (3.3 V) and a
+reset line.
+
+| Pin | Signal | Goes to |
+|-----|--------|---------|
+| 1 | RESET | Jetson 40-pin header pin 12 (GPIO), via RC network below |
+| 2 | VIS_TX | Jetson pin 10 (UART1 RX) |
+| 3 | VIS_RX | Jetson pin 8 (UART1 TX) |
+| 4 | GND | GND |
+
+VISCA runs at 9600 baud on the Jetson's `/dev/ttyTHS1` (UART1) — note UART1 needs a
+pinmux overlay on JetPack 6 (`deployed/tegra234-uart1-pins.dtbo`) because the pins
+default to GPIO mode.
+
+### Reset line RC network
+
+```
+Jetson GPIO ──[100 Ω series]──●── camera RESET (pin 1)
+                              │
+                           [100 nF]
+                              │
+                             GND
+```
+
+The camera's RESET is active-LOW and the camera will not boot unless the line is
+held HIGH — a Jetson GPIO defaults LOW at boot, which leaves the camera dead (0 V on
+VISCA TX, no CSI). The `deployed/systemd/camera-reset.service` unit holds the line
+HIGH at boot. The RC network slows the edge and keeps cable noise from causing
+spurious resets. After a reset release the block takes up to ~10 s to boot, then
+announces itself with a VISCA Network Change message.
+
+## Power
+
+The camera block is powered from 12 V, delivered through the board's power
+connector. Power and VISCA share the board's solder joints with the CSI path — a
+useful diagnostic fact: if VISCA responds and the camera powers up, the board-level
+joints are good, and a dead video pipeline is a software/connector-selection
+problem, not a soldering problem.
+
+## Firmware that makes it work (in this repo)
+
+| File | Role |
+|------|------|
+| [`../tegra234-camera-ev9500m.dts`](../tegra234-camera-ev9500m.dts) | CSI device-tree overlay: `serial_c`, 4-lane, UYVY 1920×1080, `lane_polarity "15"` |
+| [`../nv_ev9500m.c`](../nv_ev9500m.c) | Tegracam passthrough V4L2 driver (`sony,ev9500m`) — no I2C probe, control is VISCA |
+| [`../deployed/tegra234-uart1-pins.dts`](../deployed/tegra234-uart1-pins.dts) | UART1 pinmux overlay for VISCA on `/dev/ttyTHS1` |
+| [`../deployed/systemd/camera-reset.service`](../deployed/systemd/camera-reset.service) | Holds the camera reset line HIGH from boot |
+| [`../deployed/boot/extlinux.conf`](../deployed/boot/extlinux.conf) | Boot entry wiring the overlays in (with a no-overlay fallback entry) |
+
+Build + install steps are in the [top-level README](../README.md); the full
+reproduce-from-scratch walkthrough is in [`../docs/NOTES.md`](../docs/NOTES.md).
