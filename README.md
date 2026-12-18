@@ -14,6 +14,8 @@ VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
 
 **→ [`docs/NOTES.md`](docs/NOTES.md)**: full setup walkthrough.
 
+**→ [NVIDIA Developer Forum thread](https://forums.developer.nvidia.com/t/sony-fcb-ev9500m-working-on-orin-nano-super-jetpack-6-full-device-tree-passthrough-driver-and-conversion-board-docs/392753)**: discussion and questions.
+
 ---
 
 ## Working configuration
