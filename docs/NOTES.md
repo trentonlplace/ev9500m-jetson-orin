@@ -21,29 +21,21 @@ VISCA control for IR-cut filter and optical zoom.
 
 ---
 
-## 1. CSI capture — the device-tree overlay (the hard part)
+## 1. CSI capture — the device-tree overlay
 
 The camera outputs 4-lane MIPI YUV. It is **not** an I2C sensor (control is VISCA serial),
 so the DT uses a `sony,ev9500m` tegracam **passthrough** node with no real I2C probe.
 
-### THE bug that cost days: wrong CSI connector
+### Pick the right CSI connector
 
-The Orin Nano has **two** physical 22-pin CSI connectors. They map to different CSI
+The Orin Nano devkit has **two** physical 22-pin CSI connectors on different CSI
 bricks: one is `serial_b` / `port-index 1`, the other is `serial_c` / `port-index 2`.
+This board is on **`serial_c`**: `tegra_sinterface = "serial_c"`, `port-index = 2`
+on all three graph endpoints.
 
-Every early version of the overlay used `serial_b`. The pipeline would **arm and bind
-the subdev, then go dead silent** — because NVCSI was listening on the wrong physical
-connector. A Raspberry Pi HQ cam that "proved serial_b works" only proved it for the
-slot *it* was plugged into; the EV9500M was in the other slot.
-
-**Fix:** `tegra_sinterface = "serial_c"`, `port-index = 2` on all three graph endpoints.
-Frames appeared on the first try.
-
-> Lesson: "DT node present + driver bound + pipeline arms" ≠ "pointed at the right
-> hardware." When a MIPI capture arms but yields no frames, verify the physical
-> connector / `port-index` / `tegra_sinterface` against where the camera is actually
-> plugged in — decompile the **live** tree (`dtc -I fs -O dts /proc/device-tree`), don't
-> trust the source.
+If the overlay targets the other connector, the pipeline still binds and arms but
+never receives frames. To confirm what the kernel actually loaded, decompile the
+live tree: `dtc -I fs -O dts /proc/device-tree`.
 
 ### Working overlay values (`tegra234-camera-ev9500m.dts`)
 
@@ -199,4 +191,4 @@ mpv client (~50–70 ms) — still not sub-30 (no HW video encoder).
 - `scripts/fb_cam.py` — local framebuffer split-screen preview
 - `scripts/zoom.py` — keyboard optical-zoom control (VISCA)
 - `scripts/mjpeg_server.py` — network MJPEG preview
-- `README.md` — quick start + the original debugging post-mortem
+- `README.md` — quick start and working configuration

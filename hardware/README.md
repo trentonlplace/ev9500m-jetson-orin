@@ -10,17 +10,18 @@ off-the-shelf adapter exists for putting one on a Jetson 22-pin CSI connector, s
 this board bridges the two, with the J21 pinout custom-remapped to make the lane
 geometry work.
 
-![Board V2.1 render (red solder mask)](cad/mipi-conversion-board-v2.1-render-red.png)
+![Board V2.1](cad/board-v2.1-hero.png)
 
-*EasyEDA 3D render of **PCB V2.1** (red solder mask). Connectors: two FFC
-receptacles (camera-side MIPI in at top, J21-side CSI out below), DC barrel jack
-for 12 V, 4-pin UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6)
-carrying the same four signals as H1.
-The owl logo is **exposed copper** (copper fill + solder-mask opening), so it
-finishes as bare gold with ENIG. 2D layout:
-[`cad/mipi-conversion-board-v2.1-layout.png`](cad/mipi-conversion-board-v2.1-layout.png).
-Earlier CAD: [`cad/mipi-conversion-board.step`](cad/mipi-conversion-board.step),
-[rev 2 render](cad/mipi-conversion-board-rev2-render.png).*
+| Top | Bottom | Angle |
+|-----|--------|-------|
+| ![Top](cad/board-v2.1-top.png) | ![Bottom](cad/board-v2.1-bottom.png) | ![Angle](cad/board-v2.1-hero2.png) |
+
+*PCB V2.1 with red solder mask. Connectors: camera-side FFC (30-pin, top),
+Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
+UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6) carrying
+the same four signals as H1. The owl logo is **exposed copper** (copper fill +
+solder-mask opening), so it finishes as bare gold with ENIG.
+3D model: [`cad/mipi-conversion-board-v2.1.step`](cad/mipi-conversion-board-v2.1.step).*
 
 ## PCB V2.1 (EasyEDA Pro)
 
@@ -87,7 +88,7 @@ the lower J21 pin and P to the higher one. Verified against the PCB pad nets.
 > connectors on different CSI bricks: one is `serial_b` / `port-index 1`, the other
 > is `serial_c` / `port-index 2`. This board's working configuration uses the
 > **`serial_c`** connector. Plugging into the other one arms the capture pipeline
-> and then yields silence — see the debugging post-mortem in the top-level README.
+> and then never receives frames.
 
 ## UART / reset connector (4-pin)
 

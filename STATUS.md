@@ -26,7 +26,7 @@ _Last updated: 2026-07-05_
 - **`zoom.py`** — interactive, run on demand
 
 ## Confirmed hardware facts (don't relitigate)
-- Board is on the **`serial_c`** CSI connector (NOT serial_b — that was the multi-day bug).
+- Board is on the **`serial_c`** CSI connector (not serial_b).
 - Orin Nano has **no hardware video encoder (NVENC fused off)** — only NVDEC + NVJPG.
 - Console is **`simplefb`**, no KMS overlay planes → video shown by direct framebuffer blit.
 - Soldering is good (VISCA + power + CSI all verified).
