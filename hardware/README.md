@@ -43,6 +43,22 @@ outline dimensions (56 × 64 × 125 mm), and cable lengths are not to scale. Use
 the J21 pin table below, and the `J21`/`CAM1` silkscreen on the Jetson, to
 confirm which of the two Jetson camera connectors to use.
 
+## Mounting on the camera
+
+![Board mounting, exploded view](cad/mounting-exploded.png)
+
+The board is sized to backpack on the rear of the camera. Its four corner holes
+(2.1 mm, for M2) sit on a 44 × 43.3 mm pattern, the same as the four M2 threaded
+holes on the back of the FCB-EV9500M, so it fastens with four M2 screws.
+
+Sony's drawing limits the usable thread depth in those holes to **3 mm from the
+back surface**, so pick a screw length that does not go deeper than that after
+passing through the 1.6 mm board (and any spacer). The through-hole parts have
+leads sticking out of the underside, so a short spacer or washer under each
+corner keeps them off the camera body.
+
+The render is illustrative: the camera is a simplified block.
+
 ## PCB V2.1 (EasyEDA Pro)
 
 Designed in EasyEDA Pro (project "CSI Interface Board"). **Four-layer** board:
