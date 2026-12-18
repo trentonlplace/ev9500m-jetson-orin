@@ -10,12 +10,35 @@ off-the-shelf adapter exists for putting one on a Jetson 22-pin CSI connector, s
 this board bridges the two, with the J21 pinout custom-remapped to make the lane
 geometry work.
 
-![Populated board render](cad/mipi-conversion-board-render.png)
+![Board V2.1 render (red solder mask)](cad/mipi-conversion-board-v2.1-render-red.png)
 
-*CAD model of the populated board. Connectors, left to right: two FFC receptacles
-(camera-side MIPI in, J21-side CSI out), 4-pin UART/reset header, power connector.
-STEP model: [`cad/mipi-conversion-board.step`](cad/mipi-conversion-board.step),
-rev 2 render: [`cad/mipi-conversion-board-rev2-render.png`](cad/mipi-conversion-board-rev2-render.png).*
+*EasyEDA 3D render of **PCB V2.1** (red solder mask). Connectors: two FFC
+receptacles (camera-side MIPI in at top, J21-side CSI out below), DC barrel jack
+for 12 V, 4-pin UART/reset header (H1), and the camera-side pigtail connector.
+The owl logo is **exposed copper** (copper fill + solder-mask opening), so it
+finishes as bare gold with ENIG. 2D layout:
+[`cad/mipi-conversion-board-v2.1-layout.png`](cad/mipi-conversion-board-v2.1-layout.png).
+Earlier CAD: [`cad/mipi-conversion-board.step`](cad/mipi-conversion-board.step),
+[rev 2 render](cad/mipi-conversion-board-rev2-render.png).*
+
+## PCB V2.1 (EasyEDA Pro)
+
+Designed in EasyEDA Pro (project "CSI Interface Board"). Two-layer board,
+GND pours top + bottom. The MIPI differential pairs (4 data + clock) are
+length-matched and never re-routed by tooling — everything else (12 V, VISCA
+TX/RX, reset, power LED) is ordinary 45° routing.
+
+Changes in V2.1:
+- Solid **power LED** (LED1 + 2 kΩ R4 across 12 V, ~5 mA) replaces the earlier
+  555 blinker idea.
+- **H1 4-pin 2.54 mm header** for jumper-wire access to RESET / VIS_TX /
+  VIS_RX / GND (silk-labeled Rst / Tx→Jetson GPIO 10 / Rx→Jetson GPIO 8 / GND).
+- RC reset network (100 Ω + 100 nF) next to the jack.
+- Owl logo converted from silkscreen to exposed copper.
+
+**JLCPCB ordering notes:** 2-layer, 1.6 mm, **red solder mask**, **ENIG**
+finish (makes the owl gold; HASL leaves it silver), 1 oz copper. Gerber/BOM/CPL
+exports live alongside this README once generated.
 
 ---
 
