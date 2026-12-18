@@ -17,7 +17,7 @@ geometry work.
 | ![Top](cad/board-v2.1-top.png) | ![Bottom](cad/board-v2.1-bottom.png) | ![Angle](cad/board-v2.1-hero2.png) |
 
 *PCB V2.1 with red solder mask. Connectors: camera-side 30-pin micro-coax
-receptacle (KEL USL00-30L, top), Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
+receptacle (KEL USL00-30L-C, top), Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
 UART/reset header (H1), and a 4-pin 2.0 mm right-angle connector (U6) carrying
 the same four signals as H1. The owl logo is **exposed copper** (copper fill +
 solder-mask opening), so it finishes as bare gold with ENIG.
@@ -31,8 +31,8 @@ Two cables are needed:
 
 | From | To | Cable |
 |------|----|-------|
-| Camera 30-pin connector (KEL USL00-30L) | Board U2 (KEL USL00-30L) | **KEL USL20-30SS** 30-pin micro-coax cable assembly, **N type** |
-| Board CN23 (22-pin FPC) | Jetson J21 / CAM1 (22-pin) | 22-pin FFC, 0.5 mm pitch |
+| Camera 30-pin connector (KEL USL00-30L-C) | Board U2 (KEL USL00-30L-C) | **KEL USL20-30SS** 30-pin micro-coax cable assembly, **N type** |
+| Board CN23 (22-pin FPC, bottom contact) | Jetson J21 / CAM1 (22-pin) | 22-pin FFC, 0.5 mm pitch |
 
 **Make sure the micro-coax cable is the KEL USL20-30SS in the N type.** These
 cables are sold in more than one wiring variant, and the board is laid out for
@@ -73,8 +73,19 @@ Fab files are in [`fab/`](fab/):
 
 Options: **4 layers**, 1.6 mm, **red solder mask**, **ENIG** finish (makes the
 owl gold; HASL leaves it silver), 1 oz outer copper. (BOM/CPL are UTF-16 tab-separated,
-as EasyEDA exports them; JLCPCB accepts them as-is.) In the assembly preview, check
-the orientation of the two FFC connectors and the barrel jack before confirming.
+as EasyEDA exports them; JLCPCB accepts them as-is.)
+
+**The two cable connectors are not stocked by JLCPCB**, so expect to buy them
+separately and solder them by hand (the working board was hand-soldered):
+
+| Ref | Part | Notes |
+|-----|------|-------|
+| U2 | **KEL USL00-30L-C**, 30-pin, 0.4 mm pitch micro-coax connector | Same connector as on the camera. The BOM row names the footprint `USL00-30L-A`; the part fitted was the `-C`. |
+| CN23 | **22-pin FPC/FFC socket, 0.5 mm pitch, bottom contact** | Generic part, sold in mixed-pin-count packs. |
+
+Both are fine-pitch, so use flux and a fine tip or hot air, and check for
+bridges under magnification. If you do order assembly for the rest, check the
+orientation of the barrel jack in the assembly preview before confirming.
 
 ---
 
