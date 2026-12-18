@@ -24,8 +24,9 @@ Earlier CAD: [`cad/mipi-conversion-board.step`](cad/mipi-conversion-board.step),
 
 ## PCB V2.1 (EasyEDA Pro)
 
-Designed in EasyEDA Pro (project "CSI Interface Board"). Two-layer board,
-GND pours top + bottom. The MIPI differential pairs (4 data + clock) are
+Designed in EasyEDA Pro (project "CSI Interface Board"). **Four-layer** board:
+signals on top and bottom with GND pours, and both inner layers solid GND planes
+(stitched by the ground vias), giving the CSI pairs an unbroken reference. The MIPI differential pairs (4 data + clock) are
 length-matched and never re-routed by tooling — everything else (12 V, VISCA
 TX/RX, reset, power LED) is ordinary 45° routing.
 
@@ -37,9 +38,22 @@ Changes in V2.1:
 - RC reset network (100 Ω + 100 nF) next to the jack.
 - Owl logo converted from silkscreen to exposed copper.
 
-**JLCPCB ordering notes:** 2-layer, 1.6 mm, **red solder mask**, **ENIG**
-finish (makes the owl gold; HASL leaves it silver), 1 oz copper. Gerber/BOM/CPL
-exports live alongside this README once generated.
+Schematic and PCB netlists match exactly; DRC is clean (0 errors, 0 unrouted).
+
+### Ordering from JLCPCB
+
+Fab files are in [`fab/`](fab/):
+
+| File | Upload where |
+|------|--------------|
+| [`MIPI-Conversion-Board-V2.1_Gerber.zip`](fab/MIPI-Conversion-Board-V2.1_Gerber.zip) | PCB order: Gerber upload |
+| [`MIPI-Conversion-Board-V2.1_BOM.csv`](fab/MIPI-Conversion-Board-V2.1_BOM.csv) | PCB Assembly: BOM |
+| [`MIPI-Conversion-Board-V2.1_CPL.csv`](fab/MIPI-Conversion-Board-V2.1_CPL.csv) | PCB Assembly: pick-and-place |
+
+Options: **4 layers**, 1.6 mm, **red solder mask**, **ENIG** finish (makes the
+owl gold; HASL leaves it silver), 1 oz outer copper. (BOM/CPL are UTF-16 tab-separated,
+as EasyEDA exports them; JLCPCB accepts them as-is.) In the assembly preview, check
+the orientation of the two FFC connectors and the barrel jack before confirming.
 
 ---
 
