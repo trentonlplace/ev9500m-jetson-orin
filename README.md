@@ -50,6 +50,46 @@ VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
 
 ---
 
+## Install
+
+> **Not yet tested on hardware.** The installer script below is new and has not
+> been run on a real Jetson yet. Hardware testing is planned within the next
+> month; this note will be removed once it passes. The manual steps further down
+> are the configuration that is confirmed working. If you try the installer
+> before then, have an HDMI monitor and keyboard connected so you can reach the
+> boot menu.
+
+On a Jetson Orin Nano (8GB module, p3767-0005) running JetPack 6.2:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/trentonlplace/ev9500m-jetson-orin/main/install.sh | sudo bash
+```
+
+Or clone the repo and run `sudo ./install.sh`. Then reboot.
+
+What it does:
+
+- checks the board and JetPack version, and stops if they don't match
+- installs build tools and the kernel headers matching your installed kernel
+  (it never upgrades the kernel)
+- builds the driver and installs it to `/opt/ev9500m` (loaded with `insmod` at
+  boot; never registered with `depmod`)
+- compiles the two device-tree overlays into `/boot`
+- backs up `/boot/extlinux/extlinux.conf`, then adds an `ev9500m` boot entry
+  copied from your own `primary` entry and makes it the default
+- installs `camera-reset.service` and `ev9500m-driver.service`
+- adds you to the `dialout` group for VISCA
+
+**If something goes wrong:** your `primary` boot entry is never modified. Pick
+`primary` from the boot menu on the HDMI console, then run `sudo ./uninstall.sh`,
+which removes everything and restores your previous default boot entry. If the
+driver ever crashes while loading, it is skipped on later boots rather than
+retried.
+
+To remove: `sudo ./uninstall.sh`, then reboot.
+
+---
+
 ## Working configuration
 
 | Item | Value |
@@ -72,6 +112,8 @@ v4l2-ctl -d /dev/video0 \
 # 5 frames = 20,736,000 bytes, exit 0, zero CSI errors
 ```
 
+### Manual setup (confirmed working)
+
 Build the overlay:
 
 ```bash
@@ -93,7 +135,10 @@ sudo insmod nv_ev9500m.ko   # load with insmod only; never modules_install / dep
 
 - `tegra234-camera-ev9500m.dts`: CSI overlay (serial_c / port-index 2)
 - `nv_ev9500m.c`, `Makefile`: tegracam passthrough V4L2 driver
-- `deployed/`: UART1 pinmux overlay, `camera-reset.service`, extlinux.conf
+- `install.sh`, `uninstall.sh`: installer and its undo (not yet hardware-tested)
+- `deployed/`: UART1 pinmux overlay, services, boot-time driver loader, and a
+  reference `extlinux.conf` (it contains one specific machine's disk ID, so
+  don't copy it onto another Jetson)
 - `scripts/`: VISCA zoom control, framebuffer viewer, MJPEG network stream
 - `hardware/`: conversion board docs, renders, fab files
 - `platform/`, `include/`: supporting headers

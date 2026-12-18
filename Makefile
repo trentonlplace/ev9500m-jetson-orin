@@ -21,8 +21,6 @@ ccflags-y += -DCONFIG_OF=1
 ccflags-y += -I$(src)/include/platform-tegra-camera
 
 obj-m += nv_ev9500m.o
-obj-m += nvcsi_pol_test.o
-obj-m += dt_patcher.o
 
 # Resolve undefined symbols against the already-built tegra_camera module
 KBUILD_EXTRA_SYMBOLS := /usr/src/nvidia/nvidia-oot/Module.symvers

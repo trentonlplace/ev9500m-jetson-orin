@@ -1,0 +1,11 @@
+[Unit]
+Description=Load Sony EV9500M passthrough camera driver
+After=systemd-modules-load.service camera-reset.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/ev9500m/load-driver.sh
+
+[Install]
+WantedBy=multi-user.target
