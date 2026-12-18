@@ -10,6 +10,8 @@ off-the-shelf adapter exists for putting one on a Jetson 22-pin CSI connector, s
 this board bridges the two, with the J21 pinout custom-remapped to make the lane
 geometry work.
 
+![Board mounting on the camera, exploded view](cad/mounting-exploded.png)
+
 ![Board V2.1](cad/board-v2.1-hero.png)
 
 | Top | Bottom | Angle |
@@ -45,9 +47,7 @@ confirm which of the two Jetson camera connectors to use.
 
 ## Mounting on the camera
 
-![Board mounting, exploded view](cad/mounting-exploded.png)
-
-The board is sized to backpack on the rear of the camera. Its four corner holes
+The exploded view at the top of this page shows the assembly. The board is sized to backpack on the rear of the camera. Its four corner holes
 (2.1 mm, for M2) sit on a 44 × 43.3 mm pattern, the same as the four M2 threaded
 holes on the back of the FCB-EV9500M, so it fastens with four M2 screws.
 

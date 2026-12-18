@@ -44,6 +44,8 @@ zoom, focus and day/night mode from [`scripts/`](scripts/).
 **→ [`hardware/`](hardware/README.md)**: the conversion board: cabling, J21 pin
 remap, VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
 
+![Board mounting on the camera, exploded view](hardware/cad/mounting-exploded.png)
+
 ![Camera to conversion board to Jetson](hardware/cad/wiring-overview.png)
 
 The camera-to-board cable must be a **KEL USL20-30SS micro-coax assembly, N type**.
