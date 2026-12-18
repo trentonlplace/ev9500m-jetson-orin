@@ -1,13 +1,45 @@
 # Sony EV9500M camera block on Jetson Orin Nano Super (4-lane MIPI CSI)
 
-A **Sony FCB-EV9500M** camera block (VISCA-controlled, YUV output over 4-lane
-MIPI CSI) streaming on a **Jetson Orin Nano Super** through a custom conversion
-board on the J21 22-pin CSI connector.
-
 **Status: working.** Live 1920×1080 UYVY capture on `/dev/video0`, with zoom,
 focus and IR-cut control over VISCA. JetPack 6.2 / L4T R36.4.3.
 
 ![MIPI conversion board V2.1](hardware/cad/board-v2.1-hero.png)
+
+## The problem
+
+The Sony FCB-EV9500M is a full camera block (30× optical zoom, built-in ISP,
+IR-cut filter) with a 4-lane MIPI CSI video output, which makes it a strong
+night camera for a Jetson. Out of the box, though, the two don't fit together:
+
+- **No physical path.** The camera's 30-pin 0.4 mm connector has nothing in
+  common with the Jetson's 22-pin CSI connector, and no adapter exists.
+- **No driver.** Jetson's camera stack expects an I2C image sensor with a
+  register-level driver. The EV9500M has no I2C interface at all; it's
+  controlled over VISCA serial and streams finished YUV video.
+- **Clock polarity can't be fixed in software.** The device tree's
+  `lane_polarity` setting can invert the data lanes but not the clock lane.
+- **It won't boot on a Jetson by default.** The camera stays in reset unless
+  its reset line is held high, and the Jetson's UART pins default to GPIO, so
+  there's no VISCA control either.
+
+## The solution
+
+1. **Conversion board** ([`hardware/`](hardware/README.md)): a 4-layer PCB that
+   carries the four data pairs and the clock pair from the camera connector to
+   J21, with the clock pair swapped in copper. It also provides the 12 V input,
+   the VISCA/reset header, and an RC network on the reset line.
+2. **Passthrough driver** ([`nv_ev9500m.c`](nv_ev9500m.c)): a tegracam V4L2
+   driver with the I2C sensor calls stubbed out, so the Jetson capture pipeline
+   accepts the camera as a 1080p UYVY source. It builds out-of-tree against the
+   stock kernel.
+3. **Device-tree overlay** ([`tegra234-camera-ev9500m.dts`](tegra234-camera-ev9500m.dts)):
+   4 lanes on `serial_c`, with `lane_polarity = "15"` correcting the data pairs.
+4. **Boot plumbing** ([`deployed/`](deployed/)): a UART1 pinmux overlay for
+   VISCA on `/dev/ttyTHS1`, and `camera-reset.service` to hold the camera's
+   reset line high from boot.
+
+The result is standard V4L2 video on `/dev/video0`, plus VISCA control of
+zoom, focus and day/night mode from [`scripts/`](scripts/).
 
 **→ [`hardware/`](hardware/README.md)**: the conversion board: J21 pin remap,
 VISCA/reset header, reset RC network, renders, and JLCPCB fab files.
