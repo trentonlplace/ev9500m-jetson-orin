@@ -21,8 +21,7 @@ geometry work.
 *PCB V2.1 with red solder mask. Connectors: camera-side 30-pin micro-coax
 receptacle (KEL USL00-30L-C, top), Jetson J21-side FFC (22-pin, below it), DC barrel jack for 12 V, 4-pin
 UART/reset header (H1), and a 4-pin 2.0 mm JST-style right-angle connector (U6)
-carrying the same four signals as H1 (use either one). The owl logo is **exposed copper** (copper fill +
-solder-mask opening), so it finishes as bare gold with ENIG.
+carrying the same four signals as H1 (use either one).
 3D model: [`cad/mipi-conversion-board-v2.1.step`](cad/mipi-conversion-board-v2.1.step).*
 
 ## Cabling
@@ -74,7 +73,6 @@ Changes in V2.1:
 - **H1 4-pin 2.54 mm header** for jumper-wire access to RESET / VIS_TX /
   VIS_RX / GND (silk-labeled Rst / Tx→Jetson GPIO 10 / Rx→Jetson GPIO 8 / GND).
 - RC reset network (100 Ω + 100 nF) next to the jack.
-- Owl logo converted from silkscreen to exposed copper.
 
 Schematic and PCB netlists match exactly; DRC is clean (0 errors, 0 unrouted).
 
@@ -88,8 +86,8 @@ Fab files are in [`fab/`](fab/):
 | [`MIPI-Conversion-Board-V2.1_BOM.csv`](fab/MIPI-Conversion-Board-V2.1_BOM.csv) | PCB Assembly: BOM |
 | [`MIPI-Conversion-Board-V2.1_CPL.csv`](fab/MIPI-Conversion-Board-V2.1_CPL.csv) | PCB Assembly: pick-and-place |
 
-Options: **4 layers**, 1.6 mm, **red solder mask**, **ENIG** finish (makes the
-owl gold; HASL leaves it silver), 1 oz outer copper. (BOM/CPL are UTF-16 tab-separated,
+Options: **4 layers**, 1.6 mm, **red solder mask**, **ENIG** finish,
+1 oz outer copper. (BOM/CPL are UTF-16 tab-separated,
 as EasyEDA exports them; JLCPCB accepts them as-is.)
 
 **The two cable connectors are not stocked by JLCPCB**, so expect to buy them
