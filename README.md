@@ -149,3 +149,9 @@ sudo insmod nv_ev9500m.ko   # load with insmod only; never modules_install / dep
 - `hardware/`: conversion board docs, renders, fab files
 - `platform/`, `include/`: supporting headers
 - `dt_patcher.c`, `nvcsi_pol_test.c`: early experiments, not needed for the working setup
+
+## License
+
+Open for anyone to use, modify and build. Code is GPL-2.0, the board design is
+CERN-OHL-P-2.0, and the documentation and images are CC BY 4.0. See
+[LICENSE.md](LICENSE.md).
